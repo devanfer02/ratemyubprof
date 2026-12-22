@@ -3,9 +3,15 @@ on:
   push:
     branches:
       - master
+    paths:
+      - 'api/**'
+      - '.github/workflows/security.yaml'
   pull_request:
     branches:
       - master
+    paths:
+      - 'api/**'
+      - '.github/workflows/security.yaml'
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -17,4 +23,5 @@ jobs:
       - name: Run Gosec Security Scanner
         uses: securego/gosec@master
         with:
-          args: -severity medium -confidence medium -no-fail=false ./...
+          # gosec runs from the repo root, so point it at the Go module folder
+          args: -severity medium -confidence medium -no-fail=false ./api/...

@@ -1,0 +1,37 @@
+# Local dev dependencies only. The api and web run on the host (see Makefile).
+# api/compose.yml stays the production stack.
+name: ratemyubprof-dev
+services:
+  db:
+    image: postgres:16.8
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ratemyubprof
+      TZ: Asia/Jakarta
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - ratemyubprof-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ratemyubprof"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  rabbitmq:
+    image: rabbitmq:4.0-management
+    ports:
+      - "${MQ_PORT:-5672}:5672"
+      - "${MQ_UI_PORT:-15672}:15672"
+    volumes:
+      - ratemyubprof-dev-mq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+volumes:
+  ratemyubprof-dev-data:
+  ratemyubprof-dev-mq:
